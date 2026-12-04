@@ -200,7 +200,13 @@ final class TalkMode: ObservableObject {
         headset.send(Proto.spatialSet, [m])
     }
 
-    func connect() { headset.connectNow() }
+    /// Connecting is left to macOS: this opens Bluetooth settings, and the app links up by itself
+    /// once the headphones connect there.
+    func openBluetoothSettings() {
+        let urls = ["x-apple.systempreferences:com.apple.BluetoothSettings",
+                    "x-apple.systempreferences:com.apple.preferences.Bluetooth"]
+        for s in urls { if let u = URL(string: s), NSWorkspace.shared.open(u) { return } }
+    }
 
     func toggle() {
         if active { stop() } else { start() }

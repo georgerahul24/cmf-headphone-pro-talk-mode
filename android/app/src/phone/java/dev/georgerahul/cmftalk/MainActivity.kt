@@ -350,7 +350,7 @@ private fun HomeTab(ui: UiPrefs, setup: Setup, onTab: (Int) -> Unit) {
                 !st.connected && !setup.needed,
                 enter = expandVertically(spring(dampingRatio = 0.8f)) + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
-            ) { Box(Modifier.padding(top = 16.dp)) { ConnectCard(st.status) } }
+            ) { Box(Modifier.padding(top = 16.dp)) { ConnectCard() } }
         }
     }
     if (setup.needed) Reveal(2) { SetupCard(setup) }
@@ -1603,38 +1603,29 @@ private fun BatteryCard(hv: HistoryView, day: Int) {
     }
 }
 
-/** Shown on Home while the headphones aren't connected. */
+/**
+ * Shown on Home while the headphones aren't connected. Connecting is left to Android: the button
+ * opens Bluetooth settings, and the app links up by itself once the headphones connect there.
+ */
 @Composable
-private fun ConnectCard(status: String) {
+private fun ConnectCard() {
     val ctx = LocalContext.current
-    val busy = status.startsWith("Connecting")
     Panel {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Headphones not connected", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("Turn them on, then tap Connect.", color = C.Sub, fontSize = 12.sp)
-            }
+        Column {
+            Text("Headphones not connected", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("Turn them on and connect them in Bluetooth settings. The app links up by itself.",
+                color = C.Sub, fontSize = 12.sp)
         }
         Box(
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp)).background(Accent)
-                .graphicsLayer { alpha = if (busy) 0.6f else 1f }
-                .pressable(enabled = !busy) { TalkService.instance?.connectNow() ?: TalkService.start(ctx) },
+                .pressable {
+                    if (TalkService.instance == null) TalkService.start(ctx)
+                    openBluetoothSettings(ctx)
+                },
             contentAlignment = Alignment.Center,
         ) {
-            AnimatedContent(busy, label = "conn") { b ->
-                if (b) Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text("Connecting", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                } else Text("Connect", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            }
+            Text("Open Bluetooth settings", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
-        Text(
-            "Open Bluetooth settings",
-            color = C.Sub, fontSize = 13.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clip(CircleShape)
-                .pressable { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }.padding(8.dp),
-        )
     }
 }
 

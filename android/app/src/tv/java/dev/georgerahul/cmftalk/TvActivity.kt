@@ -158,6 +158,7 @@ private fun Page(prefs: Prefs, hasBt: Boolean, askBt: () -> Unit) {
 
 @Composable
 private fun ColumnScope.Controls(hasBt: Boolean, askBt: () -> Unit, now: Long) {
+    val ctx = LocalContext.current
     val st = HeadphoneState
     val svc = TalkService.instance
     val first = remember { FocusRequester() }
@@ -179,8 +180,9 @@ private fun ColumnScope.Controls(hasBt: Boolean, askBt: () -> Unit, now: Long) {
     val ready = st.connected && svc != null
     when {
         !hasBt -> TvButton("Allow Bluetooth", Modifier.fillMaxWidth().focusRequester(first), big = true, onClick = askBt)
-        !st.connected -> TvButton("Connect", Modifier.fillMaxWidth().focusRequester(first), big = true) {
-            svc?.connectNow()
+        // Connecting is left to the system: the app links up by itself once the headphones connect.
+        !st.connected -> TvButton("Open Bluetooth settings", Modifier.fillMaxWidth().focusRequester(first), big = true) {
+            openBluetoothSettings(ctx)
         }
         else -> {
             val talk = st.talkSince?.let { " · ${clock(now - it)}" } ?: ""
