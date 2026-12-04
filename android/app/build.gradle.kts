@@ -12,8 +12,8 @@ android {
         applicationId = "dev.georgerahul.cmftalk"
         minSdk = 31
         targetSdk = 36
-        versionCode = 35
-        versionName = "2.13.11"
+        versionCode = 36
+        versionName = "2.13.12"
     }
 
     // phone: the full app (Android 12 and newer).

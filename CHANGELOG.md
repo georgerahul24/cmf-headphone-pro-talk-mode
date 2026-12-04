@@ -2,6 +2,10 @@
 
 All versions are on the [Releases page](https://github.com/georgerahul24/cmf-headphone-pro-talk-mode/releases). Android and Mac share version numbers.
 
+## 2.13.12
+
+- **The Connect button now opens Bluetooth settings** (phone, Fire TV and Mac). The app no longer tries to connect the headphones itself. Connect them in Bluetooth settings, and the app links up by itself once they are connected. On a Fire TV without a Bluetooth page the app can open, it opens Settings.
+
 ## 2.13.11
 
 - **Android: talk mode pauses and resumes music the 2.13.9 way again.** The real pause from 2.13.10 didn't work, so it is removed. Talk mode takes over the audio for a while, and the music app resumes by itself when talk mode ends. The 2.13.9 fix stays: music that restarts after a notification or call is paused again.
